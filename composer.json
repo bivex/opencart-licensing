@@ -1,0 +1,46 @@
+{
+    "name": "opencart/license-management",
+    "description": "OpenCart License Management Integration for v4.1.0.3",
+    "type": "opencart-extension",
+    "keywords": [
+        "opencart",
+        "license",
+        "licensing",
+        "subscription",
+        "software-licensing"
+    ],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "OpenCart License Management",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": ">=8.0",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-openssl": "*",
+        "ext-pdo": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.0"
+    },
+    "config": {
+        "sort-packages": true,
+        "optimize-autoloader": true
+    },
+    "autoload": {
+        "psr-4": {
+            "Opencart\\License\\": "admin/controller/sale/",
+            "Opencart\\License\\Api\\": "api/",
+            "Opencart\\License\\Catalog\\": "catalog/"
+        }
+    },
+    "extra": {
+        "opencart-version": "4.1.0.3",
+        "extension-type": "admin-module"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

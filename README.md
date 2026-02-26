@@ -334,3 +334,49 @@ Before going live, verify:
 - [ ] `.gitignore` excludes config.php and cache
 
 ---
+
+## License Compliance
+
+This project includes automated license compliance scanning using [Trivy](https://aquasecurity.github.io/trivy/).
+
+### Third-Party Dependencies
+
+All third-party dependencies and their licenses are documented in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+### Running License Scans
+
+```bash
+# Quick license scan
+make scan
+
+# Check source files for license headers
+make check-headers
+
+# Generate SBOM
+make sbom
+
+# Full compliance check
+make ci-local
+```
+
+### Main Licenses
+
+| Component | License | Notes |
+|-----------|---------|-------|
+| This Project | MIT | See [LICENSE](LICENSE) |
+| OpenCart | GPL-3.0 | Integration may be subject to GPL |
+| C SDK Dependencies | MIT/Apache-2.0 | Permissive licenses |
+| Python SDK | Apache-2.0 | Permissive license |
+
+**Important**: As this is an OpenCart extension, please review your obligations under GPL-3.0 when distributing modified versions.
+
+### CI/CD
+
+License compliance runs automatically on:
+- Every push to `main` or `develop`
+- Every pull request
+- Weekly on Sundays at 2 AM UTC
+
+See [docs/LICENSE_COMPLIANCE.md](docs/LICENSE_COMPLIANCE.md) for detailed documentation.
+
+---

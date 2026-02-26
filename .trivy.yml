@@ -12,6 +12,8 @@ scan:
     - .git
     - system/storage
     - image/cache
+    - reports
+    - .idea
 
   skip-files:
     - "*.min.js"
@@ -22,6 +24,9 @@ scan:
 license:
   # Enable full license scanning
   full: true
+
+  # Scan source files for license headers when no package files found
+  include-headers: true
 
   # License categories to check
   categories:
@@ -45,15 +50,31 @@ license:
     - MPL-2.0: LOW
     - CDDL-1.0: MEDIUM
     - EPL-1.0: MEDIUM
+    - EPL-2.0: MEDIUM
     - SSPL: CRITICAL
 
     # Permissive licenses (generally safe)
     - MIT: LOW
+    - Apache-1.1: LOW
     - Apache-2.0: LOW
     - BSD-2-Clause: LOW
     - BSD-3-Clause: LOW
+    - BSD-4-Clause: LOW
     - ISC: LOW
     - 0BSD: LOW
+    - Python-2.0: LOW
+    - PSF-2.0: LOW
+    - Curl: LOW
+
+    # PHP/WordPress
+    - PHP-3.01: LOW
+    - PHP-3.0: LOW
+
+    # Apple
+    - APSL-1.0: MEDIUM
+    - APSL-1.1: MEDIUM
+    - APSL-1.2: MEDIUM
+    - APSL-2.0: MEDIUM
 
 # SBOM generation settings
 sbom:

@@ -1,7 +1,7 @@
 # Makefile for OpenCart License Management
 # Provides convenient targets for license compliance scanning
 
-.PHONY: help install-trivy scan scan-full scan-php scan-sdk scan-forbidden sbom clean
+.PHONY: help install-trivy scan scan-full scan-php scan-sdk scan-forbidden sbom clean check-headers
 
 # Default target
 .DEFAULT_GOAL := help
@@ -91,6 +91,10 @@ clean: ## Clean up reports directory
 	@echo "Cleaning reports..."
 	@rm -rf $(REPORTS_DIR)
 	@echo "Cleaned $(REPORTS_DIR)/"
+
+check-headers: ## Check source files for license headers
+	@echo "Checking license headers in source files..."
+	@$(SCRIPTS_DIR)/check_license_headers.sh
 
 ci-local: check-trivy ## Run CI license scan locally (mimics GitHub Actions)
 	@echo "Running CI-style license scan..."
