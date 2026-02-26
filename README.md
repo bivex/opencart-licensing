@@ -18,6 +18,19 @@ A powerful license management system that transforms OpenCart into a full-featur
 - **Version Control** — Restrict software updates by subscription tier and version codes
 - **Heartbeat Monitoring** — Track active license usage in real-time
 
+## GUI Demo
+
+![License Management GUI](etc/image.png)
+
+The admin interface provides comprehensive license management capabilities:
+
+- **License Dashboard** — Real-time statistics on active licenses, activations, and revenue
+- **License List View** — Search, filter, and manage all license keys
+- **License Details** — View activation history, device tracking, and subscription status
+- **Certificate Management** — Issue and revoke mTLS certificates for enterprise clients
+- **Abuse Monitoring** — Detect and block fraudulent trial signups and license abuse
+- **Version Control** — Manage software update restrictions by subscription tier
+
 ## Components
 
 ### Admin Panel
