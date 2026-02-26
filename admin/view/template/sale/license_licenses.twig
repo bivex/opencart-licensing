@@ -1,0 +1,119 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ dashboard_url }}" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_dashboard }}"><i class="fa-solid fa-gauge-high"></i></a>
+      </div>
+      <h1><i class="fa-solid fa-id-badge"></i> {{ heading_title }} — {{ tab_licenses }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-list"></i> {{ tab_licenses }}</div>
+      <div id="license-list" class="card-body">{{ list }}</div>
+    </div>
+  </div>
+</div>
+
+{# ─── Status change modal ─── #}
+<div class="modal fade" id="statusModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa-solid fa-exchange-alt"></i> {{ button_change_status }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>{{ text_change_status_desc }}</p>
+        <p><strong>{{ entry_license_key }}:</strong> <code id="modal-license-key"></code></p>
+        <p><strong>{{ column_activations }}:</strong> <span id="modal-activation-count"></span></p>
+        <div class="mb-3">
+          <label class="form-label">{{ text_new_status }}</label>
+          <select id="modal-new-status" class="form-select">
+            <option value="revoked">{{ text_status_revoked }} — {{ text_action_revoke_desc }}</option>
+            <option value="expired">{{ text_status_expired }} — {{ text_action_expire_desc }}</option>
+            <option value="suspended">{{ text_status_suspended }} — {{ text_action_suspend_desc }}</option>
+            <option value="active">{{ text_status_active }} — {{ text_action_reactivate_desc }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ button_cancel }}</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-status">{{ button_confirm }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript"><!--
+// AJAX list pagination + sorting
+$('#license-list').on('click', 'thead a, .pagination a', function(e) {
+    e.preventDefault();
+    $('#license-list').load(this.href);
+});
+
+// Filter button
+$('#license-list').on('click', '#button-lic-filter', function() {
+    var url = '{{ filter_url }}';
+    var fk = $('input[name="filter_license_key"]').val();
+    var fp = $('select[name="filter_product_id"]').val();
+    var fc = $('input[name="filter_customer"]').val();
+    if (fk) url += '&filter_license_key=' + encodeURIComponent(fk);
+    if (fp) url += '&filter_product_id=' + fp;
+    if (fc) url += '&filter_customer=' + encodeURIComponent(fc);
+    $('#license-list').load(url);
+});
+
+// Open status modal
+$('#license-list').on('click', '.btn-change-status', function() {
+    var key = $(this).data('license-key');
+    var count = $(this).data('activation-count');
+    $('#modal-license-key').text(key);
+    $('#modal-activation-count').text(count);
+    $('#btn-confirm-status').data('license-key', key);
+    new bootstrap.Modal(document.getElementById('statusModal')).show();
+});
+
+// Confirm status change
+$('#btn-confirm-status').on('click', function() {
+    var key = $(this).data('license-key');
+    var status = $('#modal-new-status').val();
+    $.post('{{ change_status_url }}', { license_key: key, status: status }, function(json) {
+        if (json.success) {
+            bootstrap.Modal.getInstance(document.getElementById('statusModal')).hide();
+            var info = json.affected + ' activation(s) set to ' + status;
+            var $alert = $('<div class="alert alert-success alert-dismissible fade show" role="alert">' + info + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            $('#license-list').before($alert);
+            // Reload list
+            $('#license-list').load('{{ filter_url }}');
+        } else if (json.error) {
+            alert(json.error);
+        }
+    }, 'json');
+});
+
+// Quick action buttons (revoke/expire/suspend without modal)
+$('#license-list').on('click', '.btn-quick-action', function() {
+    var key = $(this).data('license-key');
+    var status = $(this).data('status');
+    var label = $(this).data('label');
+    if (!confirm('Set all activations for ' + key + ' to ' + label + '?')) return;
+    $.post('{{ change_status_url }}', { license_key: key, status: status }, function(json) {
+        if (json.success) {
+            var info = json.affected + ' activation(s) set to ' + status;
+            var $alert = $('<div class="alert alert-success alert-dismissible fade show" role="alert">' + info + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            $('#license-list').before($alert);
+            $('#license-list').load('{{ filter_url }}');
+        } else if (json.error) {
+            alert(json.error);
+        }
+    }, 'json');
+});
+//--></script>
+{{ footer }}

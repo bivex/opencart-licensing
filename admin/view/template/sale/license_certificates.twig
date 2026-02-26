@@ -1,0 +1,57 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ dashboard_url }}" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_dashboard }}"><i class="fa-solid fa-gauge-high"></i></a>
+      </div>
+      <h1><i class="fa-solid fa-certificate"></i> {{ heading_title }} — {{ tab_certificates }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-list"></i> {{ tab_certificates }}</div>
+      <div id="cert-list" class="card-body">{{ list }}</div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#cert-list').on('click', 'thead a, .pagination a', function(e) {
+    e.preventDefault();
+    $('#cert-list').load(this.href);
+});
+
+$('#cert-list').on('click', '#button-cert-filter', function() {
+    var url = '{{ filter_url }}';
+    var fk = $('input[name="filter_license_key"]').val();
+    var fm = $('input[name="filter_machine_id"]').val();
+    var fs = $('select[name="filter_status"]').val();
+    if (fk) url += '&filter_license_key=' + encodeURIComponent(fk);
+    if (fm) url += '&filter_machine_id=' + encodeURIComponent(fm);
+    if (fs) url += '&filter_status=' + encodeURIComponent(fs);
+    $('#cert-list').load(url);
+});
+
+$('#cert-list').on('click', '.btn-revoke', function() {
+    if (!confirm('{{ text_confirm }}')) return;
+    var cert_id = $(this).data('cert-id');
+    $.post('{{ revoke_url }}', { cert_id: cert_id, reason: 'admin_revocation' }, function(json) {
+        if (json.success) location.reload();
+        else if (json.error) alert(json.error);
+    }, 'json');
+});
+
+$('#cert-list').on('click', '#button-cert-clear-all', function() {
+    if (!confirm('WARNING: This will delete ALL client certificates and reset mTLS requirements for all machines! Are you sure?')) return;
+    $.post('{{ delete_all_url }}', {}, function(json) {
+        if (json.success) location.reload();
+        else if (json.error) alert(json.error);
+    }, 'json');
+});
+//--></script>
+{{ footer }}

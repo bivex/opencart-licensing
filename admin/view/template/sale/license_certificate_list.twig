@@ -1,0 +1,103 @@
+<div>
+  {# ─── Filters ─── #}
+  <div class="row mb-3">
+    <div class="col-md-3">
+      <input type="text" name="filter_license_key" value="{{ filter_license_key }}" placeholder="{{ entry_license_key }}" class="form-control form-control-sm"/>
+    </div>
+    <div class="col-md-3">
+      <input type="text" name="filter_machine_id" value="{{ filter_machine_id }}" placeholder="{{ entry_machine_id }}" class="form-control form-control-sm"/>
+    </div>
+    <div class="col-md-2">
+      <select name="filter_status" class="form-select form-select-sm">
+        <option value="">— {{ entry_status }} —</option>
+        <option value="active"{% if filter_status == 'active' %} selected{% endif %}>Active</option>
+        <option value="revoked"{% if filter_status == 'revoked' %} selected{% endif %}>Revoked</option>
+        <option value="expired"{% if filter_status == 'expired' %} selected{% endif %}>Expired</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="button" id="button-cert-filter" class="btn btn-primary btn-sm w-100"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
+    </div>
+    <div class="col-md-2">
+      <button type="button" id="button-cert-clear-all" class="btn btn-danger btn-sm w-100"><i class="fa-solid fa-trash-can"></i> Clear All</button>
+    </div>
+  </div>
+
+  {# ─── Table ─── #}
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover table-sm">
+      <thead>
+        <tr>
+          <th>{{ column_cert_id }}</th>
+          <th>{{ column_license_key }}</th>
+          <th>{{ column_machine_id }}</th>
+          <th>{{ column_serial }}</th>
+          <th>{{ column_fingerprint }}</th>
+          <th>{{ column_status }}</th>
+          <th>Trust Level</th>
+          <th>{{ column_not_before }}</th>
+          <th>{{ column_not_after }}</th>
+          <th>{{ column_use_count }}</th>
+          <th>{{ column_last_used }}</th>
+          <th class="text-end">{{ column_action }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if certificates %}
+          {% for c in certificates %}
+            <tr>
+              <td>{{ c.cert_id }}</td>
+              <td><code>{{ c.license_key }}</code></td>
+              <td><small class="text-muted">{{ c.machine_id[:20] }}…</small></td>
+              <td><small>{{ c.serial_number[:16] }}…</small></td>
+              <td><small class="text-muted">{{ c.fingerprint }}</small></td>
+              <td>
+                {% if c.status == 'active' %}
+                  <span class="badge bg-success"><i class="fa-solid fa-check-circle"></i> Active</span>
+                {% elseif c.status == 'revoked' %}
+                  <span class="badge bg-danger"><i class="fa-solid fa-ban"></i> Revoked</span>
+                {% elseif c.status == 'expired' %}
+                  <span class="badge bg-warning"><i class="fa-solid fa-clock"></i> Expired</span>
+                {% else %}
+                  <span class="badge bg-secondary"><i class="fa-solid fa-question"></i> {{ c.status }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if c.trust_level is defined and c.trust_level is not null %}
+                  {% if c.trust_level == 3 %}
+                    <span class="badge bg-success" title="mTLS + Signed (Maximum Security)"><i class="fa-solid fa-circle-check"></i> L3 (STRICT)</span>
+                  {% elseif c.trust_level == 2 %}
+                    <span class="badge bg-info" title="Signed Request (L2 Security)"><i class="fa-solid fa-signature"></i> L2 (SIGNED)</span>
+                  {% elseif c.trust_level == 1 %}
+                    <span class="badge bg-primary" title="mTLS Transport (L1 Security)"><i class="fa-solid fa-lock"></i> L1 (mTLS)</span>
+                  {% else %}
+                    <span class="badge bg-secondary" title="No Protection (L0)"><i class="fa-solid fa-triangle-exclamation"></i> L0 (NONE)</span>
+                  {% endif %}
+                {% else %}
+                  <span class="text-muted small">—</span>
+                {% endif %}
+              </td>
+              <td><small>{{ c.not_before }}</small></td>
+              <td><small>{{ c.not_after }}</small></td>
+              <td class="text-center">{{ c.use_count }}</td>
+              <td><small>{{ c.last_used_at }}</small></td>
+              <td class="text-end">
+                {% if c.status == 'active' %}
+                  <button type="button" class="btn btn-danger btn-sm btn-revoke" data-cert-id="{{ c.cert_id }}" data-bs-toggle="tooltip" title="{{ button_revoke }}"><i class="fa-solid fa-ban"></i></button>
+                {% elseif c.revoked_at %}
+                  <small class="text-danger">{{ c.revoked_at }}<br/>{{ c.revocation_reason }}</small>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td class="text-center" colspan="12">{{ text_no_results }}</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  <div class="row">
+    <div class="col-sm-6 text-start">{{ pagination }}</div>
+    <div class="col-sm-6 text-end">{{ results }}</div>
+  </div>
+</div>

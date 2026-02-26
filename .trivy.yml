@@ -1,0 +1,104 @@
+# Trivy Configuration for License Compliance Scanning
+# https://aquasecurity.github.io/trivy/latest/docs/configuration/
+
+# Scan settings
+scan:
+  # Skip directories and files
+  skip-dirs:
+    - vendor
+    - node_modules
+    - build
+    - dist
+    - .git
+    - system/storage
+    - image/cache
+
+  skip-files:
+    - "*.min.js"
+    - "*.min.css"
+    - "*.log"
+
+# License scanning configuration
+license:
+  # Enable full license scanning
+  full: true
+
+  # License categories to check
+  categories:
+    - forbidden
+    - restricted
+    - reciprocal
+    - notice
+    - permissive
+    - unknown
+
+  # Custom license policies
+  # Map license names to severity levels
+  severity:
+    # Copyleft licenses that may require disclosure
+    - GPL-2.0: HIGH
+    - GPL-3.0: HIGH
+    - AGPL-1.0: CRITICAL
+    - AGPL-3.0: CRITICAL
+    - LGPL-2.1: MEDIUM
+    - LGPL-3.0: MEDIUM
+    - MPL-2.0: LOW
+    - CDDL-1.0: MEDIUM
+    - EPL-1.0: MEDIUM
+    - SSPL: CRITICAL
+
+    # Permissive licenses (generally safe)
+    - MIT: LOW
+    - Apache-2.0: LOW
+    - BSD-2-Clause: LOW
+    - BSD-3-Clause: LOW
+    - ISC: LOW
+    - 0BSD: LOW
+
+# SBOM generation settings
+sbom:
+  # Include dependencies in SBOM
+  include-dev-deps: true
+
+  # License data format
+  formats:
+    - spdx-json
+    - cyclonedx
+
+# Reporting settings
+report:
+  # Format for reports
+  format: table
+
+  # Output file (empty for stdout)
+  output: ""
+
+  # Severity levels to include
+  severities:
+    - UNKNOWN
+    - LOW
+    - MEDIUM
+    - HIGH
+    - CRITICAL
+
+# Vulnerability settings (minimal for license-focused scans)
+vulnerability:
+  # Disable vulnerability scanning for license-only workflows
+  enabled: false
+
+# Secret scanning settings (minimal for license-focused scans)
+secret:
+  # Disable secret scanning for license-only workflows
+  enabled: false
+
+# Misc settings
+misc:
+  # Show skipped files/paths
+  show-skipped: false
+
+  # Exit code when issues are found
+  exit-code: 1
+
+  # Don't fail on unknown licenses
+  # Set to true if you want to enforce license compliance
+  exit-on-error: false

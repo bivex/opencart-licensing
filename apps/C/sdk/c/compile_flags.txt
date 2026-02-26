@@ -1,0 +1,7 @@
+-I/opt/homebrew/include
+-L/opt/homebrew/lib
+-lcurl
+-lcjson
+-lssl
+-lcrypto
+-lpthread

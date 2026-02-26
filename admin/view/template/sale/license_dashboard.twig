@@ -1,0 +1,164 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1><i class="fa-solid fa-key"></i> {{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+
+    {# ─── Nav tabs ─── #}
+    <ul class="nav nav-tabs mb-3">
+      <li class="nav-item"><a class="nav-link active" href="#"><i class="fa-solid fa-gauge-high"></i> {{ text_dashboard }}</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ href_licenses }}"><i class="fa-solid fa-id-badge"></i> {{ tab_licenses }}</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ href_activations }}"><i class="fa-solid fa-plug"></i> {{ tab_activations }}</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ href_versions }}"><i class="fa-solid fa-code-branch"></i> {{ tab_versions }}</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ href_certificates }}"><i class="fa-solid fa-certificate"></i> {{ tab_certificates }}</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ href_abuse }}"><i class="fa-solid fa-shield-halved"></i> {{ tab_abuse }}</a></li>
+    </ul>
+
+    {# ─── Stats row 1: Activations ─── #}
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="card border-start border-success border-4">
+          <div class="card-body">
+            <div class="text-secondary text-uppercase small fw-bold">{{ text_active_licenses }}</div>
+            <div class="fs-3 fw-bold text-success">{{ stats.active }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card border-start border-warning border-4">
+          <div class="card-body">
+            <div class="text-secondary text-uppercase small fw-bold">{{ text_expired }}</div>
+            <div class="fs-3 fw-bold text-warning">{{ stats.expired }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card border-start border-danger border-4">
+          <div class="card-body">
+            <div class="text-secondary text-uppercase small fw-bold">{{ text_revoked }}</div>
+            <div class="fs-3 fw-bold text-danger">{{ stats.revoked }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card border-start border-dark border-4">
+          <div class="card-body">
+            <div class="text-secondary text-uppercase small fw-bold">{{ text_suspended }}</div>
+            <div class="fs-3 fw-bold">{{ stats.suspended }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# ─── Stats row 2: Certificates & Security ─── #}
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="card border-start border-primary border-4">
+          <div class="card-body">
+            <div class="text-secondary text-uppercase small fw-bold">{{ text_valid_certs }}</div>
+            <div class="fs-3 fw-bold text-primary">{{ stats.certs_valid }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card border-start border-info border-4">
+          <div class="card-body">
+            <div class="text-secondary text-uppercase small fw-bold">{{ text_unique_licenses }}</div>
+            <div class="fs-3 fw-bold text-info">{{ stats.unique_licenses }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card border-start border-danger border-4">
+          <div class="card-body">
+            <div class="text-secondary text-uppercase small fw-bold">{{ text_abuse_critical }}</div>
+            <div class="fs-3 fw-bold text-danger">{{ stats.abuse_critical }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card border-start border-secondary border-4">
+          <div class="card-body">
+            <div class="text-secondary text-uppercase small fw-bold">{{ text_heartbeats_24h }}</div>
+            <div class="fs-3 fw-bold">{{ stats.heartbeats_24h }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# ─── Stats row 3: Totals ─── #}
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="card border-start border-secondary border-4">
+          <div class="card-body">
+            <div class="text-secondary text-uppercase small fw-bold">{{ text_total_versions }}</div>
+            <div class="fs-3 fw-bold">{{ stats.total_versions }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card border-start border-secondary border-4">
+          <div class="card-body">
+            <div class="text-secondary text-uppercase small fw-bold">{{ text_total_activations }}</div>
+            <div class="fs-3 fw-bold">{{ stats.active + stats.expired + stats.revoked + stats.suspended }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card border-start border-secondary border-4">
+          <div class="card-body">
+            <div class="text-secondary text-uppercase small fw-bold">{{ text_abuse_total }}</div>
+            <div class="fs-3 fw-bold">{{ stats.abuse_total }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card border-start border-success border-4">
+          <div class="card-body">
+            <div class="text-secondary text-uppercase small fw-bold">{{ text_recent_7d }}</div>
+            <div class="fs-3 fw-bold text-success">{{ stats.recent_activations }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# ─── Quick links ─── #}
+    <div class="row g-3">
+      <div class="col-md-2">
+        <a href="{{ href_licenses }}" class="btn btn-outline-secondary w-100 py-3">
+          <i class="fa-solid fa-id-badge fa-2x mb-2 d-block"></i> {{ tab_licenses }}
+        </a>
+      </div>
+      <div class="col-md-2">
+        <a href="{{ href_activations }}" class="btn btn-outline-primary w-100 py-3">
+          <i class="fa-solid fa-plug fa-2x mb-2 d-block"></i> {{ tab_activations }}
+        </a>
+      </div>
+      <div class="col-md-2">
+        <a href="{{ href_versions }}" class="btn btn-outline-success w-100 py-3">
+          <i class="fa-solid fa-code-branch fa-2x mb-2 d-block"></i> {{ tab_versions }}
+        </a>
+      </div>
+      <div class="col-md-3">
+        <a href="{{ href_certificates }}" class="btn btn-outline-info w-100 py-3">
+          <i class="fa-solid fa-certificate fa-2x mb-2 d-block"></i> {{ tab_certificates }}
+        </a>
+      </div>
+      <div class="col-md-3">
+        <a href="{{ href_abuse }}" class="btn btn-outline-danger w-100 py-3">
+          <i class="fa-solid fa-shield-halved fa-2x mb-2 d-block"></i> {{ tab_abuse }}
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{{ footer }}

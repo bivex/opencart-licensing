@@ -1,0 +1,668 @@
+{{ header }}
+<div id="product-info" class="container">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">
+      {{ content_top }}
+      <div class="row mb-3">
+        {% if thumb or images %}
+          <div class="col-sm">
+            <div class="image magnific-popup">
+              {% if thumb %}
+                <a href="{{ popup }}" title="{{ heading_title }}"><img src="{{ thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" class="img-thumbnail mb-3"/></a>
+              {% endif %}
+              {% if images %}
+                <div>
+                  {% for image in images %}
+                    <a href="{{ image.popup }}" title="{{ heading_title }}"><img src="{{ image.thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" class="img-thumbnail"/></a>&nbsp;
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+        <div class="col-sm">
+          <h1>{{ heading_title }}</h1>
+          <ul class="list-unstyled">
+            {% if manufacturer %}
+              <li>{{ text_manufacturer }} <a href="{{ manufacturers }}">{{ manufacturer }}</a></li>
+            {% endif %}
+            <li>{{ text_model }} {{ model }}</li>
+            {% for product_code in product_codes %}
+              <li>{{ product_code.code }}: {{ product_code.value }}</li>
+            {% endfor %}
+            {% if reward %}
+              <li>{{ text_reward }} {{ reward }}</li>
+            {% endif %}
+            <li>{{ text_stock }} {{ stock }}</li>
+          </ul>
+          {% if review_status %}
+            <div class="rating">
+              <p>
+                {% for i in 1..5 %}
+                  {% if rating < i %}
+                    <span class="fa-stack"><i class="fa-regular fa-star fa-stack-1x"></i></span>
+                  {% else %}
+                    <span class="fa-stack"><i class="fa-solid fa-star fa-stack-1x"></i><i class="fa-regular fa-star fa-stack-1x"></i></span>
+                  {% endif %}
+                {% endfor %}
+                <a href="#" onclick="$('a[href=\'#tab-review\']').tab('show'); return false;">{{ text_reviews }}</a> / <a href="#" onclick="$('a[href=\'#tab-review\']').tab('show'); return false;">{{ text_write }}</a></p>
+            </div>
+          {% endif %}
+          {% if price %}
+            <ul class="list-unstyled">
+              {% if not special %}
+                <li><h2><span class="price-new">{{ price }}{{ price_period }}</span></h2></li>
+              {% else %}
+                <li><span class="price-old">{{ price }}</span></li>
+                <li><h2><span class="price-new">{{ special }}{{ price_period }}</span></h2></li>
+              {% endif %}
+              {% if tax %}
+                <li>{{ text_tax }} {{ tax }}</li>
+              {% endif %}
+              {% if points %}
+                <li>{{ text_points }} {{ points }}</li>
+              {% endif %}
+              {% if discounts %}
+                <li>
+                  <hr>
+                </li>
+                {% for discount in discounts %}
+                  <li>{{ discount.quantity }}{{ text_discount }}{{ discount.price }}</li>
+                {% endfor %}
+              {% endif %}
+            </ul>
+          {% endif %}
+          <form method="post" data-oc-toggle="ajax">
+            <div class="btn-group">
+              <button type="submit" formaction="{{ wishlist_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-lg" title="{{ button_wishlist }}"><i class="fa-solid fa-heart"></i></button>
+              <button type="submit" formaction="{{ compare_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-lg" title="{{ button_compare }}"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+            </div>
+            <input type="hidden" name="product_id" value="{{ product_id }}"/>
+          </form>
+          <br/>
+          <div id="product">
+            <form id="form-product">
+              {% if options %}
+                <hr>
+                <h3>{{ text_option }}</h3>
+                <div>
+                  {% for option in options %}
+
+                    {% if option.type == 'select' %}
+                      <div class="mb-3{% if option.required %} required{% endif %}">
+                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
+                        <select name="option[{{ option.product_option_id }}]" id="input-option-{{ option.product_option_id }}" class="form-select">
+                          <option value="">{{ text_select }}</option>
+                          {% for option_value in option.product_option_value %}
+                            <option value="{{ option_value.product_option_value_id }}">{{ option_value.name }}
+                              {% if option_value.price %}
+                                ({{ option_value.price_prefix }}{{ option_value.price }})
+                              {% endif %}</option>
+                          {% endfor %}
+                        </select>
+                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                      </div>
+                    {% endif %}
+
+                    {% if option.type == 'radio' %}
+                      <div class="mb-3{% if option.required %} required{% endif %}">
+                        <label class="form-label">{{ option.name }}</label>
+                        <div id="input-option-{{ option.product_option_id }}">
+                          {% for option_value in option.product_option_value %}
+                            <div class="form-check">
+                              <input type="radio" name="option[{{ option.product_option_id }}]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-input"/>
+                              <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-label">
+                                {% if option_value.image %}
+                                  <img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail"/>{% endif %}
+                                {{ option_value.name }}
+                                {% if option_value.price %}
+                                  ({{ option_value.price_prefix }}{{ option_value.price }})
+                                {% endif %}</label>
+                            </div>
+                          {% endfor %}
+                        </div>
+                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                      </div>
+                    {% endif %}
+
+                    {% if option.type == 'checkbox' %}
+                      <div class="mb-3{% if option.required %} required{% endif %}">
+                        <label class="form-label">{{ option.name }}</label>
+                        <div id="input-option-{{ option.product_option_id }}">
+                          {% for option_value in option.product_option_value %}
+                            <div class="form-check">
+                              <input type="checkbox" name="option[{{ option.product_option_id }}][]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-input"/> 
+							                <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-label">
+                                {% if option_value.image %}
+                                  <img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail"/>{% endif %}
+                                {{ option_value.name }}
+                                {% if option_value.price %}
+                                  ({{ option_value.price_prefix }}{{ option_value.price }})
+                                {% endif %}</label>
+                            </div>
+                          {% endfor %}
+                        </div>
+                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                      </div>
+                    {% endif %}
+
+                    {% if option.type == 'text' %}
+                      <div class="mb-3{% if option.required %} required{% endif %}">
+                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label> <input type="text" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" placeholder="{{ option.name }}" id="input-option-{{ option.product_option_id }}" class="form-control"/>
+                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                      </div>
+                    {% endif %}
+
+                    {% if option.type == 'textarea' %}
+                      <div class="mb-3{% if option.required %} required{% endif %}">
+                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label> <textarea name="option[{{ option.product_option_id }}]" rows="5" placeholder="{{ option.name }}" id="input-option-{{ option.product_option_id }}" class="form-control">{{ option.value }}</textarea>
+                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                      </div>
+                    {% endif %}
+
+                    {% if option.type == 'file' %}
+                      <div class="mb-3{% if option.required %} required{% endif %}">
+                        <label for="button-upload-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
+                        <div>
+                          <button type="button" id="button-upload-{{ option.product_option_id }}" data-oc-toggle="upload" data-oc-url="{{ upload }}" data-oc-target="#input-option-{{ option.product_option_id }}" data-oc-size-max="{{ config_file_max_size }}" data-oc-size-error="{{ error_upload_size }}" class="btn btn-light btn-block"><i class="fa-solid fa-upload"></i> {{ button_upload }}</button>
+                          <input type="hidden" name="option[{{ option.product_option_id }}]" value="" id="input-option-{{ option.product_option_id }}"/>
+                        </div>
+                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                      </div>
+                    {% endif %}
+
+                    {% if option.type == 'date' %}
+                      <div class="mb-3{% if option.required %} required{% endif %}">
+                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
+                        <input type="date" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control"/>
+                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                      </div>
+                    {% endif %}
+
+                    {% if option.type == 'time' %}
+                      <div class="mb-3{% if option.required %} required{% endif %}">
+                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
+                        <input type="time" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control"/>
+                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                      </div>
+                    {% endif %}
+
+                    {% if option.type == 'datetime' %}
+                      <div class="mb-3{% if option.required %} required{% endif %}">
+                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
+                        <input type="datetime-local" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control"/>
+                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+                      </div>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              {% if subscription_plans %}
+                {% if has_license_tiers %}
+                  {# ── License Tier Pricing Cards ── #}
+                  <hr/>
+                  <h3 class="mb-3"><i class="fa-solid fa-shield-halved"></i> {{ text_choose_plan }}</h3>
+                  <div class="license-tier-cards row g-3 mb-3">
+                    {% for subscription_plan in subscription_plans %}
+                      <div class="col-12 col-md-6 col-lg-{{ (subscription_plans|length == 3) ? '4' : ((subscription_plans|length == 4) ? '3' : '6') }}">
+                        <div class="tier-card{% if subscription_plan.highlight %} tier-highlighted{% endif %}{% if subscription_plan.badge == 'free_trial' %} tier-trial{% endif %}" data-plan-id="{{ subscription_plan.subscription_plan_id }}" data-price="{{ subscription_plan.formatted_price }}" data-price-raw="{{ subscription_plan.price_amount }}">
+                          {% if subscription_plan.badge %}
+                            <div class="tier-badge tier-badge-{{ subscription_plan.badge }}">
+                              {% if subscription_plan.badge == 'popular' %}
+                                <i class="fa-solid fa-star"></i> {{ text_badge_popular }}
+                              {% elseif subscription_plan.badge == 'best_value' %}
+                                <i class="fa-solid fa-gem"></i> {{ text_badge_best_value }}
+                              {% elseif subscription_plan.badge == 'free_trial' %}
+                                <i class="fa-solid fa-gift"></i> {{ text_badge_free_trial }}
+                              {% endif %}
+                            </div>
+                          {% endif %}
+                          <div class="tier-header">
+                            <h4 class="tier-label">{{ subscription_plan.tier_label }}</h4>
+                            <div class="tier-price">
+                              {% if subscription_plan.trial_status and subscription_plan.formatted_trial == text_free %}
+                                <span class="price-main">{{ text_free }}</span>
+                                <span class="price-period">{{ subscription_plan.trial_duration }} {{ subscription_plan.trial_frequency }}{% if subscription_plan.trial_duration > 1 %}s{% endif %}</span>
+                                <div class="price-then">then {{ subscription_plan.formatted_price }}/{{ subscription_plan.frequency }}</div>
+                              {% else %}
+                                <span class="price-main">{{ subscription_plan.formatted_price }}</span>
+                                <span class="price-period">/{{ subscription_plan.frequency }}</span>
+                              {% endif %}
+                            </div>
+                            {% if subscription_plan.effective_monthly %}
+                              <div class="price-effective">{{ subscription_plan.effective_monthly }}/mo effective</div>
+                            {% endif %}
+                            <div class="tier-devices">
+                              <i class="fa-solid fa-display"></i>
+                              {% if subscription_plan.max_devices >= 99 %}
+                                {{ text_unlimited_devices }}
+                              {% elseif subscription_plan.max_devices == 1 %}
+                                1 device
+                              {% else %}
+                                {{ subscription_plan.max_devices }} devices
+                              {% endif %}
+                            </div>
+                          </div>
+                          <div class="tier-features">
+                            <ul>
+                              {% for feature in subscription_plan.features %}
+                                <li>
+                                  {% if 'Everything in' in feature %}
+                                    <i class="fa-solid fa-arrow-up text-primary"></i> <strong>{{ feature }}</strong>
+                                  {% else %}
+                                    <i class="fa-solid fa-check text-success"></i> {{ feature }}
+                                  {% endif %}
+                                </li>
+                              {% endfor %}
+                            </ul>
+                          </div>
+                          <div class="tier-action">
+                            <button type="button" class="btn btn-select-plan {% if subscription_plan.highlight %}btn-primary{% else %}btn-outline-primary{% endif %} w-100">
+                              <span class="plan-select-text">{{ text_select_plan }}</span>
+                              <span class="plan-selected-text d-none"><i class="fa-solid fa-circle-check"></i> {{ text_selected }}</span>
+                            </button>
+                          </div>
+                          <div class="tier-billing text-muted small text-center mt-2">
+                            {{ subscription_plan.description }}
+                          </div>
+                        </div>
+                      </div>
+                    {% endfor %}
+                  </div>
+                  <input type="hidden" name="subscription_plan_id" id="input-subscription" value=""/>
+                  <div id="error-subscription" class="invalid-feedback"></div>
+                {% else %}
+                  {# ── Fallback: standard dropdown (non-license products) ── #}
+                  <hr/>
+                  <h3>{{ text_subscription }}</h3>
+                  <div class="mb-3 required">
+                    <select name="subscription_plan_id" id="input-subscription" class="form-select">
+                      <option value="">{{ text_select }}</option>
+                      {% for subscription_plan in subscription_plans %}
+                        <option value="{{ subscription_plan.subscription_plan_id }}">{{ subscription_plan.name }}{% if subscription_plan.formatted_price %} — {{ subscription_plan.formatted_price }}/{{ subscription_plan.frequency }}{% endif %}</option>
+                      {% endfor %}
+                    </select>
+                    {% for subscription_plan in subscription_plans %}
+                      <div id="subscription-description-{{ subscription_plan.subscription_plan_id }}" class="form-text subscription d-none">{{ subscription_plan.description }}</div>
+                    {% endfor %}
+                    <div id="error-subscription" class="invalid-feedback"></div>
+                  </div>
+                {% endif %}
+              {% endif %}
+              <div class="mb-3">
+                <div class="input-group">
+                  <div class="input-group-text">{{ entry_qty }}</div>
+                  <input type="text" name="quantity" value="{{ minimum }}" size="2" id="input-quantity" class="form-control"/>
+                  <button type="submit" id="button-cart" class="btn btn-primary btn-lg btn-block">{{ button_cart }}</button>
+                </div>
+                <input type="hidden" name="product_id" value="{{ product_id }}" id="input-product-id"/>
+                <div id="error-quantity" class="form-text"></div>
+              </div>
+              {% if minimum > 1 %}
+                <div class="alert alert-warning"><i class="fa-solid fa-circle-info"></i> {{ text_minimum }}</div>
+              {% endif %}
+            </form>
+          </div>
+        </div>
+      </div>
+      <ul class="nav nav-tabs">
+        <li class="nav-item"><a href="#tab-description" data-bs-toggle="tab" class="nav-link active">{{ tab_description }}</a></li>
+        {% if attribute_groups %}
+          <li class="nav-item"><a href="#tab-specification" data-bs-toggle="tab" class="nav-link">{{ tab_attribute }}</a></li>
+        {% endif %}
+        {% if review_status %}
+          <li class="nav-item"><a href="#tab-review" data-bs-toggle="tab" class="nav-link">{{ tab_review }}</a></li>
+        {% endif %}
+      </ul>
+      <div class="tab-content">
+        <div id="tab-description" class="tab-pane fade show active mb-4">{{ description }}
+          {% if tags %}
+            <p>{{ text_tags }}
+              {% for tag in tags %}
+                <a href="{{ tag.href }}">{{ tag.tag }}</a>{% if not loop.last %},{% endif %}
+              {% endfor %}
+            </p>
+          {% endif %}
+        </div>
+        {% if attribute_groups %}
+          <div id="tab-specification" class="tab-pane fade">
+            <div class="table-responsive">
+              <table class="table table-bordered">
+                {% for attribute_group in attribute_groups %}
+                  <thead>
+                    <tr>
+                      <td colspan="2"><strong>{{ attribute_group.name }}</strong></td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for attribute in attribute_group.attribute %}
+                      <tr>
+                        <td>{{ attribute.name }}</td>
+                        <td>{{ attribute.text }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                {% endfor %}
+              </table>
+            </div>
+          </div>
+        {% endif %}
+        {% if review_status %}
+          <div id="tab-review" class="tab-pane fade mb-4">{{ review }}</div>
+        {% endif %}
+      </div>
+      {{ related }}
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
+</div>
+<script type="text/javascript"><!--
+// Map of trial subscription plan IDs
+var trialPlans = {
+    {% for subscription_plan in subscription_plans %}
+      {% if subscription_plan.trial_status %}
+        '{{ subscription_plan.subscription_plan_id }}': true,
+      {% endif %}
+    {% endfor %}
+};
+
+{% if has_license_tiers %}
+// ─── License Tier Card Selection ─────────────────────
+$('.tier-card').on('click', function() {
+    var card = $(this);
+    var planId = card.data('plan-id');
+    var priceDisplay = card.data('price');
+
+    // Deselect all
+    $('.tier-card').removeClass('tier-selected');
+    $('.tier-card .btn-select-plan').each(function() {
+        $(this).removeClass('btn-success btn-primary').addClass('btn-outline-primary');
+        $(this).find('.plan-select-text').removeClass('d-none');
+        $(this).find('.plan-selected-text').addClass('d-none');
+    });
+
+    // Select this one
+    card.addClass('tier-selected');
+    var btn = card.find('.btn-select-plan');
+    btn.removeClass('btn-outline-primary btn-primary').addClass('btn-success');
+    btn.find('.plan-select-text').addClass('d-none');
+    btn.find('.plan-selected-text').removeClass('d-none');
+
+    // Update hidden input
+    $('#input-subscription').val(planId);
+
+    // Update the displayed price
+    if (priceDisplay) {
+        var freq = card.find('.price-period').first().text();
+        $('.price-new').fadeOut(150, function() {
+            $(this).text(priceDisplay + freq).fadeIn(150);
+        });
+    }
+
+    // Handle trial plans — force Qty=1
+    if (trialPlans[planId]) {
+        $('#input-quantity').val('1').prop('readonly', true);
+        $('#error-quantity').html('<i class="fa-solid fa-circle-info"></i> Trial subscriptions are limited to quantity 1.').show();
+    } else {
+        $('#input-quantity').prop('readonly', false);
+        $('#error-quantity').html('').hide();
+    }
+});
+
+// Auto-select highlighted plan on page load
+$(document).ready(function() {
+    var highlighted = $('.tier-card.tier-highlighted');
+    if (highlighted.length) {
+        highlighted.first().trigger('click');
+    }
+});
+{% else %}
+// ─── Standard Dropdown ───────────────────────────────
+$('#input-subscription').on('change', function(e) {
+    var element = this;
+
+    $('.subscription').addClass('d-none');
+    $('#subscription-description-' + $(element).val()).removeClass('d-none');
+
+    if (trialPlans[$(element).val()]) {
+        $('#input-quantity').val('1').prop('readonly', true);
+        $('#error-quantity').html('<i class="fa-solid fa-circle-info"></i> Trial subscriptions are limited to quantity 1.').show();
+    } else {
+        $('#input-quantity').prop('readonly', false);
+        $('#error-quantity').html('').hide();
+    }
+});
+{% endif %}
+
+$('#form-product').on('submit', function(e) {
+    e.preventDefault();
+
+    var selectedPlan = $('#input-subscription').val();
+
+    // Validate plan selection for products with subscriptions
+    if (!selectedPlan && {{ subscription_plans|length }}) {
+        {% if has_license_tiers %}
+        $('.license-tier-cards').addClass('shake-error');
+        setTimeout(function() { $('.license-tier-cards').removeClass('shake-error'); }, 600);
+        {% endif %}
+        $('#error-subscription').html('Please select a plan').addClass('d-block');
+        return;
+    }
+
+    if (trialPlans[selectedPlan] && parseInt($('#input-quantity').val()) !== 1) {
+        $('#input-quantity').val('1');
+    }
+
+    $.ajax({
+        url: 'index.php?route=checkout/cart.add&language={{ language }}',
+        type: 'post',
+        data: $('#form-product').serialize(),
+        dataType: 'json',
+        contentType: 'application/x-www-form-urlencoded',
+        cache: false,
+        processData: false,
+        beforeSend: function() {
+            $('#button-cart').button('loading');
+        },
+        complete: function() {
+            $('#button-cart').button('reset');
+        },
+        success: function(json) {
+            console.log(json);
+
+            $('#form-product').find('.is-invalid').removeClass('is-invalid');
+            $('#form-product').find('.invalid-feedback').removeClass('d-block');
+
+            if (json['error']) {
+                for (key in json['error']) {
+                    $('#input-' + key.replaceAll('_', '-')).addClass('is-invalid').find('.form-control, .form-select, .form-check-input, .form-check-label').addClass('is-invalid');
+                    $('#error-' + key.replaceAll('_', '-')).html(json['error'][key]).addClass('d-block');
+                }
+            }
+
+            if (json['success']) {
+                $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+                $('#cart').load('index.php?route=common/cart.info&language={{ language }}');
+            }
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+});
+
+$(document).ready(function() {
+    $('.magnific-popup').magnificPopup({
+        type: 'image',
+        delegate: 'a',
+        gallery: {
+            enabled: true
+        }
+    });
+});
+//--></script>
+
+<style>
+/* ── License Tier Pricing Cards ─────────────────────── */
+.license-tier-cards .tier-card {
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 24px 20px 16px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  background: #fff;
+}
+.tier-card:hover {
+  border-color: #90caf9;
+  box-shadow: 0 4px 20px rgba(33,150,243,0.12);
+  transform: translateY(-2px);
+}
+.tier-card.tier-highlighted {
+  border-color: #1976d2;
+  box-shadow: 0 4px 24px rgba(25,118,210,0.18);
+}
+.tier-card.tier-selected {
+  border-color: #2e7d32;
+  box-shadow: 0 4px 24px rgba(46,125,50,0.2);
+  background: linear-gradient(180deg, #f1f8e9 0%, #fff 100%);
+}
+.tier-card.tier-trial {
+  border-style: dashed;
+}
+
+/* Badges */
+.tier-badge {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 14px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.tier-badge-popular {
+  background: #1976d2;
+  color: #fff;
+}
+.tier-badge-best_value {
+  background: linear-gradient(135deg, #f57c00, #ff9800);
+  color: #fff;
+}
+.tier-badge-free_trial {
+  background: #2e7d32;
+  color: #fff;
+}
+
+/* Header */
+.tier-header {
+  text-align: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 16px;
+}
+.tier-label {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #333;
+}
+.tier-price .price-main {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #1a1a1a;
+}
+.tier-price .price-period {
+  font-size: 0.95rem;
+  color: #777;
+  font-weight: 400;
+}
+.tier-price .price-then {
+  font-size: 0.82rem;
+  color: #666;
+  margin-top: 2px;
+}
+.price-effective {
+  font-size: 0.78rem;
+  color: #f57c00;
+  font-weight: 600;
+  margin-top: 2px;
+}
+.tier-devices {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: #555;
+  font-weight: 600;
+}
+.tier-devices i {
+  color: #1976d2;
+}
+
+/* Features */
+.tier-features {
+  flex: 1;
+  padding: 0;
+}
+.tier-features ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.tier-features li {
+  padding: 4px 0;
+  font-size: 0.85rem;
+  color: #444;
+}
+.tier-features li i {
+  width: 18px;
+  text-align: center;
+  margin-right: 6px;
+  font-size: 0.78rem;
+}
+
+/* Action */
+.tier-action {
+  padding-top: 16px;
+}
+.btn-select-plan {
+  font-weight: 600;
+  padding: 10px;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+.tier-billing {
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+/* Shake animation */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+.shake-error {
+  animation: shake 0.5s ease;
+}
+
+/* Responsive */
+@media (max-width: 767px) {
+  .tier-card { padding: 20px 16px 12px; }
+  .tier-price .price-main { font-size: 1.6rem; }
+}
+</style>
+{{ footer }}

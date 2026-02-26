@@ -1,0 +1,18 @@
+# Build directory
+build/
+
+# CMake artifacts
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+
+# Compiled binaries and libraries
+*.o
+*.a
+*.dylib
+*.so
+*.so.*
+
+# OS specific
+.DS_Store
+Thumbs.db

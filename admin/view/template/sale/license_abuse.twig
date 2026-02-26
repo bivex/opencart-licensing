@@ -1,0 +1,38 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ dashboard_url }}" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_dashboard }}"><i class="fa-solid fa-gauge-high"></i></a>
+      </div>
+      <h1><i class="fa-solid fa-shield-halved"></i> {{ heading_title }} — {{ tab_abuse }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-list"></i> {{ tab_abuse }}</div>
+      <div id="abuse-list" class="card-body">{{ list }}</div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#abuse-list').on('click', 'thead a, .pagination a', function(e) {
+    e.preventDefault();
+    $('#abuse-list').load(this.href);
+});
+
+$('#abuse-list').on('click', '#button-abuse-filter', function() {
+    var url = '{{ filter_url }}';
+    var fs = $('select[name="filter_severity"]').val();
+    var fm = $('select[name="filter_match_type"]').val();
+    if (fs) url += '&filter_severity=' + encodeURIComponent(fs);
+    if (fm) url += '&filter_match_type=' + encodeURIComponent(fm);
+    $('#abuse-list').load(url);
+});
+//--></script>
+{{ footer }}

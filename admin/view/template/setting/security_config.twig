@@ -1,0 +1,114 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" onclick="resetDefaults();" data-bs-toggle="tooltip" title="{{ button_reset }}" class="btn btn-warning"><i class="fa-solid fa-rotate-left"></i></button>
+        <button type="submit" form="form-security-config" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div id="alert"></div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-shield"></i> {{ heading_title }}</div>
+      <div class="card-body">
+        <form id="form-security-config" method="post">
+          
+          {% for group_name, group_configs in configs %}
+            <fieldset class="mb-4">
+              <legend class="h5 text-primary border-bottom pb-2">
+                <i class="fa-solid fa-cog"></i> {{ group_labels[group_name]|default(group_name) }}
+              </legend>
+              
+              {% for config in group_configs %}
+                <div class="row mb-3">
+                  <label for="input-{{ config.config_key }}" class="col-sm-4 col-form-label">
+                    {{ entry_labels[config.config_key]|default(config.config_key) }}
+                  </label>
+                  <div class="col-sm-8">
+                    <input type="number" name="{{ config.config_key }}" value="{{ config.config_value }}" id="input-{{ config.config_key }}" class="form-control" />
+                    {% if help_texts[config.config_key] %}
+                      <div class="form-text text-info"><i class="fa-solid fa-circle-info"></i> {{ help_texts[config.config_key] }}</div>
+                    {% endif %}
+                    <div class="form-text text-muted"><small>{{ config.description }}</small></div>
+                  </div>
+                </div>
+              {% endfor %}
+              
+            </fieldset>
+          {% endfor %}
+          
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function resetDefaults() {
+  if (!confirm('Are you sure you want to reset all security settings to defaults?')) {
+    return;
+  }
+  
+  $.ajax({
+    url: '{{ reset }}',
+    type: 'post',
+    dataType: 'json',
+    success: function(json) {
+      $('.alert-dismissible').remove();
+      
+      if (json['error']) {
+        $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      }
+      
+      if (json['success']) {
+        $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+        
+        setTimeout(function() {
+          location.reload();
+        }, 1000);
+      }
+    },
+    error: function(xhr, ajaxOptions, thrownError) {
+      console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+    }
+  });
+}
+
+$('#form-security-config').on('submit', function(e) {
+  e.preventDefault();
+  
+  $.ajax({
+    url: '{{ save }}',
+    type: 'post',
+    data: $('#form-security-config').serialize(),
+    dataType: 'json',
+    success: function(json) {
+      $('.alert-dismissible').remove();
+      
+      if (json['error']) {
+        $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      }
+      
+      if (json['success']) {
+        $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+        
+        $('html, body').animate({ scrollTop: 0 }, 'slow');
+      }
+    },
+    error: function(xhr, ajaxOptions, thrownError) {
+      console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+    }
+  });
+});
+</script>
+
+{{ footer }}

@@ -1,0 +1,31 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ add }}" data-bs-toggle="tooltip" title="{{ button_add }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i></a>
+        <a href="{{ dashboard_url }}" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_dashboard }}"><i class="fa-solid fa-gauge-high"></i></a>
+        <button type="submit" form="form-version" formaction="{{ delete }}" data-bs-toggle="tooltip" title="{{ button_delete }}" onclick="return confirm('{{ text_confirm }}');" class="btn btn-danger"><i class="fa-regular fa-trash-can"></i></button>
+      </div>
+      <h1><i class="fa-solid fa-code-branch"></i> {{ heading_title }} — {{ tab_versions }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-list"></i> {{ tab_versions }}</div>
+      <div id="version-list" class="card-body">{{ list }}</div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#version-list').on('click', 'thead a, .pagination a', function(e) {
+    e.preventDefault();
+    $('#version-list').load(this.href);
+});
+//--></script>
+{{ footer }}

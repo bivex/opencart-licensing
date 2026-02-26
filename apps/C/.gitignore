@@ -1,0 +1,38 @@
+# Build directories and artifacts
+build/
+build-*/
+third_party/*/build/
+*.o
+*.a
+*.dylib
+*.so
+*.so.*
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# Compiled binaries
+*.out
+output.txt
+q.txt
+tests/build/
+tests/test_stateful_sync
+tests/test_stateful_sync.o
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# Logs
+*.log
+
+license-test-app.und/
+PROBLEMS.md
+misra/

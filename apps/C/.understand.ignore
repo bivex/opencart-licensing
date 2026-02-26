@@ -1,0 +1,24 @@
+# SCITools Understand - Project Configuration
+# Exclude build artifacts and third-party from analysis
+
+# Exclude directories
+exclude:
+  - build/**
+  - third_party/**
+  - .qwen/**
+  - .claude/**
+  - .vscode/**
+  - *.a
+  - *.o
+  - *.obj
+
+# Include only source files for analysis
+include:
+  - LicenseTestApp.cpp
+  - LicenseTestApp.h
+  - license_worker.cpp
+  - license_ops.cpp
+  - profile_manager.cpp
+  - sdk/c/*.c
+  - sdk/c/*.h
+  - tests/*.c

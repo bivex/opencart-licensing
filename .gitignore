@@ -1,0 +1,65 @@
+# OpenCart Cache and Temporary Files
+system/storage/cache/*
+!system/storage/cache/index.html
+image/cache/*
+!image/cache/index.html
+
+# Logs
+system/storage/logs/*.log
+system/storage/logs/*.txt
+
+# Session Files
+system/storage/session/*
+
+# Config Files (sensitive)
+config.php
+admin/config.php
+
+# Vendor (if using composer)
+vendor/
+
+# System specific files
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*.swo
+*~
+
+# Backup files
+*.bak
+*.backup
+*.sql
+
+# Exclude installation SQL files (they ARE needed for setup)
+!add_license_tier_permissions.sql
+
+# Development files
+.env
+.env.local
+php.ini
+pki/ca/ca.key
+pki/clients/*.pem
+*.pyc
+__pycache__/
+
+# SQLite databases
+api/db.sqlite
+api/db.sqlite-*
+**/*.db
+**/*.sqlite
+
+# Check scripts output
+*.log
+
+# Test builds
+apps/C/build/
+apps/C/.vscode/
+
+# Nginx configs with real domains
+*secure.w-w.top*
+
+# License scan reports
+reports/
+*.sarif
+trivy-report.*

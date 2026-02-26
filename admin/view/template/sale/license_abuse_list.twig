@@ -1,0 +1,88 @@
+<div>
+  {# ─── Filters ─── #}
+  <div class="row mb-3">
+    <div class="col-md-3">
+      <select name="filter_severity" class="form-select form-select-sm">
+        <option value="">— {{ entry_severity }} —</option>
+        <option value="low"{% if filter_severity == 'low' %} selected{% endif %}>{{ text_severity_low }}</option>
+        <option value="medium"{% if filter_severity == 'medium' %} selected{% endif %}>{{ text_severity_medium }}</option>
+        <option value="high"{% if filter_severity == 'high' %} selected{% endif %}>{{ text_severity_high }}</option>
+        <option value="critical"{% if filter_severity == 'critical' %} selected{% endif %}>{{ text_severity_critical }}</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="filter_match_type" class="form-select form-select-sm">
+        <option value="">— {{ entry_match_type }} —</option>
+        <option value="email"{% if filter_match_type == 'email' %} selected{% endif %}>Email</option>
+        <option value="ip"{% if filter_match_type == 'ip' %} selected{% endif %}>IP Address</option>
+        <option value="machine_id"{% if filter_match_type == 'machine_id' %} selected{% endif %}>Machine ID</option>
+        <option value="fingerprint"{% if filter_match_type == 'fingerprint' %} selected{% endif %}>Fingerprint</option>
+        <option value="payment_method"{% if filter_match_type == 'payment_method' %} selected{% endif %}>Payment Method</option>
+        <option value="velocity"{% if filter_match_type == 'velocity' %} selected{% endif %}>Velocity</option>
+        <option value="geo_mismatch"{% if filter_match_type == 'geo_mismatch' %} selected{% endif %}>Geo Mismatch</option>
+        <option value="device_anomaly"{% if filter_match_type == 'device_anomaly' %} selected{% endif %}>Device Anomaly</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="button" id="button-abuse-filter" class="btn btn-primary btn-sm w-100"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
+    </div>
+  </div>
+
+  {# ─── Table ─── #}
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover table-sm">
+      <thead>
+        <tr>
+          <th>{{ column_log_id }}</th>
+          <th>{{ column_license_key }}</th>
+          <th>{{ column_machine_id }}</th>
+          <th>{{ column_ip_address }}</th>
+          <th>{{ column_email_raw }}</th>
+          <th>{{ column_match_type }}</th>
+          <th>{{ column_severity }}</th>
+          <th>{{ column_risk_score }}</th>
+          <th>{{ column_details }}</th>
+          <th>{{ column_date_added }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if abuse_logs %}
+          {% for log in abuse_logs %}
+            <tr>
+              <td>{{ log.log_id }}</td>
+              <td><code>{{ log.license_key }}</code></td>
+              <td><small class="text-muted">{{ log.machine_id[:20] }}{% if log.machine_id|length > 20 %}…{% endif %}</small></td>
+              <td>{{ log.ip_address }}</td>
+              <td>{{ log.email_raw }}</td>
+              <td><span class="badge bg-info">{{ log.match_type }}</span></td>
+              <td>
+                {% if log.severity == 'critical' %}
+                  <span class="badge bg-danger">{{ log.severity }}</span>
+                {% elseif log.severity == 'high' %}
+                  <span class="badge bg-warning text-dark">{{ log.severity }}</span>
+                {% elseif log.severity == 'medium' %}
+                  <span class="badge bg-secondary">{{ log.severity }}</span>
+                {% else %}
+                  <span class="badge bg-light text-dark">{{ log.severity }}</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="progress" style="width: 80px; height: 20px;" data-bs-toggle="tooltip" title="{{ log.risk_score }}/100">
+                  <div class="progress-bar {% if log.risk_score >= 80 %}bg-danger{% elseif log.risk_score >= 50 %}bg-warning{% else %}bg-info{% endif %}" style="width: {{ log.risk_score }}%">{{ log.risk_score }}</div>
+                </div>
+              </td>
+              <td><small>{{ log.details[:80] }}{% if log.details|length > 80 %}…{% endif %}</small></td>
+              <td><small>{{ log.date_added }}</small></td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td class="text-center" colspan="10">{{ text_no_results }}</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  <div class="row">
+    <div class="col-sm-6 text-start">{{ pagination }}</div>
+    <div class="col-sm-6 text-end">{{ results }}</div>
+  </div>
+</div>

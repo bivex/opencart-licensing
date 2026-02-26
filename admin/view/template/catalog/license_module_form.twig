@@ -1,0 +1,109 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-license-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_form }}</div>
+      <div class="card-body">
+        <form id="form-license-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <input type="hidden" name="license_module_id" value="{{ license_module_id }}" id="input-license-module-id"/>
+          
+          <div class="row mb-3 required">
+            <label for="input-module-code" class="col-sm-2 col-form-label">{{ entry_module_code }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_code" value="{{ module_code }}" placeholder="{{ entry_module_code }}" id="input-module-code" class="form-control"/>
+              <div class="form-text">{{ help_module_code }}</div>
+              <div id="error-module-code" class="invalid-feedback"></div>
+            </div>
+          </div>
+          
+          <div class="row mb-3 required">
+            <label for="input-module-name" class="col-sm-2 col-form-label">{{ entry_module_name }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_name" value="{{ module_name }}" placeholder="{{ entry_module_name }}" id="input-module-name" class="form-control"/>
+              <div class="form-text">{{ help_module_name }}</div>
+              <div id="error-module-name" class="invalid-feedback"></div>
+            </div>
+          </div>
+          
+          <div class="row mb-3">
+            <label for="input-description" class="col-sm-2 col-form-label">{{ entry_description }}</label>
+            <div class="col-sm-10">
+              <textarea name="description" rows="3" placeholder="{{ entry_description }}" id="input-description" class="form-control">{{ description }}</textarea>
+              <div class="form-text">{{ help_description }}</div>
+            </div>
+          </div>
+          
+          <div class="row mb-3">
+            <label for="input-icon" class="col-sm-2 col-form-label">{{ entry_icon }}</label>
+            <div class="col-sm-10">
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="fas {{ icon|default('fa-puzzle-piece') }} fa-lg" id="icon-preview"></i>
+                </span>
+                <input type="text" name="icon" value="{{ icon }}" placeholder="{{ entry_icon }}" id="input-icon" class="form-control"/>
+              </div>
+              <div class="form-text">{{ help_icon }}</div>
+              <div class="mt-2">
+                <small class="text-muted">Common icons:</small><br/>
+                <button type="button" class="btn btn-sm btn-outline-secondary m-1" onclick="setIcon('fa-comments')"><i class="fas fa-comments"></i> fa-comments</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary m-1" onclick="setIcon('fa-envelope')"><i class="fas fa-envelope"></i> fa-envelope</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary m-1" onclick="setIcon('fa-file-alt')"><i class="fas fa-file-alt"></i> fa-file-alt</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary m-1" onclick="setIcon('fa-database')"><i class="fas fa-database"></i> fa-database</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary m-1" onclick="setIcon('fa-chart-line')"><i class="fas fa-chart-line"></i> fa-chart-line</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary m-1" onclick="setIcon('fa-code')"><i class="fas fa-code"></i> fa-code</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary m-1" onclick="setIcon('fa-headset')"><i class="fas fa-headset"></i> fa-headset</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary m-1" onclick="setIcon('fa-paint-brush')"><i class="fas fa-paint-brush"></i> fa-paint-brush</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary m-1" onclick="setIcon('fa-sync')"><i class="fas fa-sync"></i> fa-sync</button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="row mb-3">
+            <label for="input-sort-order" class="col-sm-2 col-form-label">{{ entry_sort_order }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="sort_order" value="{{ sort_order }}" placeholder="{{ entry_sort_order }}" id="input-sort-order" class="form-control"/>
+            </div>
+          </div>
+          
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="status" value="0"/>
+                <input type="checkbox" name="status" value="1" id="input-status" class="form-check-input"{% if status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function setIcon(iconClass) {
+  $('#input-icon').val(iconClass);
+  $('#icon-preview').attr('class', 'fas ' + iconClass + ' fa-lg');
+}
+
+$('#input-icon').on('input', function() {
+  var icon = $(this).val() || 'fa-puzzle-piece';
+  $('#icon-preview').attr('class', 'fas ' + icon + ' fa-lg');
+});
+</script>
+
+{{ footer }}

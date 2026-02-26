@@ -1,0 +1,146 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ back }}" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_back }}"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1><i class="fa-solid fa-plug"></i> Activation #{{ activation.activation_id }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="row">
+      {# ─── Left: Activation details ─── #}
+      <div class="col-lg-6">
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-info-circle"></i> Activation Details</div>
+          <div class="card-body">
+            <table class="table table-sm mb-0">
+              <tr><th style="width:35%">{{ column_activation_id }}</th><td>{{ activation.activation_id }}</td></tr>
+              <tr><th>{{ column_license_key }}</th><td><code>{{ activation.license_key }}</code></td></tr>
+              <tr><th>{{ column_machine_id }}</th><td><code class="small">{{ activation.machine_id }}</code></td></tr>
+              <tr><th>{{ column_product }}</th><td>{{ activation.product_name ?? ('Product #' ~ activation.product_id) }}</td></tr>
+              <tr><th>{{ column_plan }}</th><td>{{ activation.plan_name ?? '' }}</td></tr>
+              <tr><th>{{ column_customer }}</th><td>{{ activation.customer_name ?? '' }} <small class="text-muted">{{ activation.email ?? '' }}</small></td></tr>
+              <tr><th>{{ column_version }}</th><td>{{ activation.activated_version }}</td></tr>
+              <tr>
+                <th>{{ column_status }}</th>
+                <td>
+                  {% if activation.status == 'active' %}
+                    <span class="badge bg-success">{{ activation.status }}</span>
+                  {% elseif activation.status == 'expired' %}
+                    <span class="badge bg-warning text-dark">{{ activation.status }}</span>
+                  {% elseif activation.status == 'revoked' %}
+                    <span class="badge bg-danger">{{ activation.status }}</span>
+                  {% else %}
+                    <span class="badge bg-dark">{{ activation.status }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+              <tr><th>{{ column_heartbeat }}</th><td>{{ activation.heartbeat_count }}</td></tr>
+              <tr><th>{{ column_last_heartbeat }}</th><td>{{ activation.last_heartbeat }}</td></tr>
+              <tr><th>{{ column_date_added }}</th><td>{{ activation.date_added }}</td></tr>
+            </table>
+          </div>
+        </div>
+
+        {# ─── Status change ─── #}
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-pen"></i> {{ button_change_status }}</div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-8">
+                <select id="input-status" class="form-select">
+                  <option value="active"{% if activation.status == 'active' %} selected{% endif %}>{{ text_status_active }}</option>
+                  <option value="expired"{% if activation.status == 'expired' %} selected{% endif %}>{{ text_status_expired }}</option>
+                  <option value="revoked"{% if activation.status == 'revoked' %} selected{% endif %}>{{ text_status_revoked }}</option>
+                  <option value="suspended"{% if activation.status == 'suspended' %} selected{% endif %}>{{ text_status_suspended }}</option>
+                </select>
+              </div>
+              <div class="col-4">
+                <button type="button" id="button-status" class="btn btn-warning w-100"><i class="fa-solid fa-check"></i> {{ button_change_status }}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {# ─── Right: Heartbeat log ─── #}
+      <div class="col-lg-6">
+        <div class="card mb-3">
+          <div class="card-header"><i class="fa-solid fa-heartbeat"></i> Recent Heartbeats</div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-sm table-striped mb-0">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Trust Level</th>
+                    <th>Status</th>
+                    <th>Version</th>
+                    <th>Runtime</th>
+                    <th>IP Address</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% if heartbeats %}
+                    {% for hb in heartbeats %}
+                      <tr>
+                        <td><small>{{ hb.created_at }}</small></td>
+                        <td>
+                          {% if hb.trust_level == 3 %}
+                            <span class="badge bg-success" title="mTLS + Signed"><i class="fa-solid fa-circle-check"></i> L3</span>
+                          {% elseif hb.trust_level == 2 %}
+                            <span class="badge bg-info" title="Signed Request"><i class="fa-solid fa-signature"></i> L2</span>
+                          {% elseif hb.trust_level == 1 %}
+                            <span class="badge bg-primary" title="mTLS Transport"><i class="fa-solid fa-lock"></i> L1</span>
+                          {% else %}
+                            <span class="badge bg-secondary" title="No Protection"><i class="fa-solid fa-triangle-exclamation"></i> L0</span>
+                          {% endif %}
+                        </td>
+                        <td>
+                          {% if hb.status == 'ok' %}
+                            <span class="badge bg-success">{{ hb.status }}</span>
+                          {% elseif hb.status == 'grace' or hb.status == 'expired' %}
+                            <span class="badge bg-warning text-dark">{{ hb.status }}</span>
+                          {% else %}
+                            <span class="badge bg-danger">{{ hb.status }}</span>
+                          {% endif %}
+                        </td>
+                        <td><small>{{ hb.app_version }}</small></td>
+                        <td><small>{{ hb.runtime_hours }}h</small></td>
+                        <td><small>{{ hb.ip_address }}</small></td>
+                      </tr>
+                    {% endfor %}
+                  {% else %}
+                    <tr><td class="text-center" colspan="6">{{ text_no_results }}</td></tr>
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#button-status').on('click', function() {
+    $.post('{{ status_url }}', {
+        activation_id: {{ activation.activation_id }},
+        status: $('#input-status').val()
+    }, function(json) {
+        if (json.success) {
+            location.reload();
+        } else if (json.error) {
+            alert(json.error);
+        }
+    }, 'json');
+});
+//--></script>
+{{ footer }}

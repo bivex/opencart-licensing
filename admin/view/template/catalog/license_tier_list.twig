@@ -1,0 +1,86 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" data-bs-toggle="tooltip" title="{{ button_delete }}" class="btn btn-danger" onclick="confirm('{{ text_confirm }}') ? $('#form-license-tier').submit() : false;"><i class="fa-regular fa-trash-can"></i></button>
+        <a href="{{ add }}" data-bs-toggle="tooltip" title="{{ button_add }}" class="btn btn-primary"><i class="fa fa-plus"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-list"></i> {{ text_list }}</div>
+      <div id="license-tier" class="card-body">
+        <form id="form-license-tier" method="post" action="{{ delete }}">
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+              <thead>
+                <tr>
+                  <td class="text-center" style="width: 1px;"><input type="checkbox" onclick="$('input[name*=\'selected\']').prop('checked', $(this).prop('checked'));" class="form-check-input"/></td>
+                  <td class="text-start"><a href="{{ sort_product }}"{% if sort == 'pd.name' %} class="{% if order == 'ASC' %}asc{% else %}desc{% endif %}"{% endif %}>{{ column_product }}</a></td>
+                  <td class="text-start"><a href="{{ sort_tier_label }}"{% if sort == 'lt.tier_label' %} class="{% if order == 'ASC' %}asc{% else %}desc{% endif %}"{% endif %}>{{ column_tier_label }}</a></td>
+                  <td class="text-start">{{ column_subscription_plan }}</td>
+                  <td class="text-center">{{ column_max_devices }}</td>
+                  <td class="text-start">{{ column_modules }}</td>
+                  <td class="text-start">Coupons</td>
+                  <td class="text-center">{{ column_badge }}</td>
+                  <td class="text-center">{{ column_highlight }}</td>
+                  <td class="text-center"><a href="{{ sort_sort_order }}"{% if sort == 'lt.sort_order' %} class="{% if order == 'ASC' %}asc{% else %}desc{% endif %}"{% endif %}>{{ column_sort_order }}</a></td>
+                  <td class="text-end">{{ column_action }}</td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td>
+                    <select name="filter_product_id" id="input-product" class="form-select" onchange="location = 'index.php?route=catalog/license_tier&user_token={{ user_token }}&filter_product_id=' + this.value;">
+                      <option value="">{{ text_all_products }}</option>
+                      {% for product in products %}
+                        <option value="{{ product.product_id }}"{% if filter_product_id == product.product_id %} selected{% endif %}>{{ product.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </td>
+                  <td colspan="8"></td>
+                  <td></td>
+                </tr>
+              </thead>
+              <tbody>
+                {% if license_tiers %}
+                  {% for license_tier in license_tiers %}
+                    <tr>
+                      <td class="text-center"><input type="checkbox" name="selected[]" value="{{ license_tier.license_tier_id }}" class="form-check-input"/></td>
+                      <td class="text-start">{{ license_tier.product_name }}</td>
+                      <td class="text-start"><strong>{{ license_tier.tier_label }}</strong></td>
+                      <td class="text-start">{{ license_tier.subscription_plan_name }} <small class="text-muted">({{ license_tier.frequency }})</small></td>
+                      <td class="text-center">{{ license_tier.max_devices }}</td>
+                      <td class="text-start">{{ license_tier.modules|raw }}</td>
+                      <td class="text-start">{{ license_tier.coupons|raw }}</td>
+                      <td class="text-center">{{ license_tier.badge|raw }}</td>
+                      <td class="text-center">{{ license_tier.highlight|raw }}</td>
+                      <td class="text-center">{{ license_tier.sort_order }}</td>
+                      <td class="text-end"><a href="{{ license_tier.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-pencil"></i></a></td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td class="text-center" colspan="11">{{ text_no_results }}</td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+          <div class="row">
+            <div class="col-sm-6 text-start">{{ pagination }}</div>
+            <div class="col-sm-6 text-end">{{ results }}</div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

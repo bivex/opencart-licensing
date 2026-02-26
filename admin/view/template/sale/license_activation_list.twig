@@ -1,0 +1,84 @@
+<form id="form-activation" method="post" data-oc-toggle="ajax" data-oc-load="{{ action }}" data-oc-target="#activation-list">
+  {# ─── Filters ─── #}
+  <div class="row mb-3">
+    <div class="col-md-2">
+      <input type="text" name="filter_license_key" value="{{ filter_license_key }}" placeholder="{{ entry_license_key }}" class="form-control form-control-sm"/>
+    </div>
+    <div class="col-md-2">
+      <input type="text" name="filter_machine_id" value="{{ filter_machine_id }}" placeholder="{{ entry_machine_id }}" class="form-control form-control-sm"/>
+    </div>
+    <div class="col-md-2">
+      <select name="filter_status" class="form-select form-select-sm">
+        <option value="">— {{ entry_status }} —</option>
+        <option value="active"{% if filter_status == 'active' %} selected{% endif %}>{{ text_status_active }}</option>
+        <option value="expired"{% if filter_status == 'expired' %} selected{% endif %}>{{ text_status_expired }}</option>
+        <option value="revoked"{% if filter_status == 'revoked' %} selected{% endif %}>{{ text_status_revoked }}</option>
+        <option value="suspended"{% if filter_status == 'suspended' %} selected{% endif %}>{{ text_status_suspended }}</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <input type="text" name="filter_customer" value="{{ filter_customer }}" placeholder="{{ entry_customer }}" class="form-control form-control-sm"/>
+    </div>
+    <div class="col-md-2">
+      <button type="button" id="button-filter" class="btn btn-primary btn-sm w-100"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
+    </div>
+  </div>
+
+  {# ─── Table ─── #}
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover table-sm">
+      <thead>
+        <tr>
+          <th class="text-center" style="width: 1px;"><input type="checkbox" onclick="$('input[name*=\'selected\']').prop('checked', $(this).prop('checked'));" class="form-check-input"/></th>
+          <th><a href="{{ sort_activation_id }}"{% if sort == 'la.activation_id' %} class="{{ order|lower }}"{% endif %}>{{ column_activation_id }}</a></th>
+          <th><a href="{{ sort_license_key }}"{% if sort == 'la.license_key' %} class="{{ order|lower }}"{% endif %}>{{ column_license_key }}</a></th>
+          <th>{{ column_machine_id }}</th>
+          <th>{{ column_product }}</th>
+          <th>{{ column_customer }}</th>
+          <th>{{ column_version }}</th>
+          <th><a href="{{ sort_status }}"{% if sort == 'la.status' %} class="{{ order|lower }}"{% endif %}>{{ column_status }}</a></th>
+          <th>{{ column_heartbeat }}</th>
+          <th><a href="{{ sort_last_heartbeat }}"{% if sort == 'la.last_heartbeat' %} class="{{ order|lower }}"{% endif %}>{{ column_last_heartbeat }}</a></th>
+          <th class="text-end">{{ column_action }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if activations %}
+          {% for act in activations %}
+            <tr>
+              <td class="text-center"><input type="checkbox" name="selected[]" value="{{ act.activation_id }}" class="form-check-input"/></td>
+              <td>{{ act.activation_id }}</td>
+              <td><code>{{ act.license_key }}</code></td>
+              <td><small class="text-muted">{{ act.machine_id[:20] }}{% if act.machine_id|length > 20 %}…{% endif %}</small></td>
+              <td>{{ act.product_name }}</td>
+              <td>{{ act.customer_name }}<br/><small class="text-muted">{{ act.email }}</small></td>
+              <td>{{ act.activated_version }}</td>
+              <td>
+                {% if act.status == 'active' %}
+                  <span class="badge bg-success">{{ act.status }}</span>
+                {% elseif act.status == 'expired' %}
+                  <span class="badge bg-warning text-dark">{{ act.status }}</span>
+                {% elseif act.status == 'revoked' %}
+                  <span class="badge bg-danger">{{ act.status }}</span>
+                {% elseif act.status == 'suspended' %}
+                  <span class="badge bg-dark">{{ act.status }}</span>
+                {% else %}
+                  <span class="badge bg-secondary">{{ act.status }}</span>
+                {% endif %}
+              </td>
+              <td class="text-center">{{ act.heartbeat_count }}</td>
+              <td><small>{{ act.last_heartbeat }}</small></td>
+              <td class="text-end"><a href="{{ act.view }}" data-bs-toggle="tooltip" title="{{ button_view }}" class="btn btn-info btn-sm"><i class="fa-solid fa-eye"></i></a></td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td class="text-center" colspan="11">{{ text_no_results }}</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  <div class="row">
+    <div class="col-sm-6 text-start">{{ pagination }}</div>
+    <div class="col-sm-6 text-end">{{ results }}</div>
+  </div>
+</form>

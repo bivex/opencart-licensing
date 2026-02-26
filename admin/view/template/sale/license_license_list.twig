@@ -1,0 +1,75 @@
+<form id="form-license" method="post">
+  {# ─── Filters ─── #}
+  <div class="row mb-3">
+    <div class="col-md-3">
+      <input type="text" name="filter_license_key" value="{{ filter_license_key }}" placeholder="{{ entry_license_key }}" class="form-control form-control-sm"/>
+    </div>
+    <div class="col-md-3">
+      <input type="text" name="filter_customer" value="{{ filter_customer }}" placeholder="{{ entry_customer }}" class="form-control form-control-sm"/>
+    </div>
+    <div class="col-md-2">
+      <button type="button" id="button-lic-filter" class="btn btn-primary btn-sm w-100"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
+    </div>
+  </div>
+
+  {# ─── Table ─── #}
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover table-sm">
+      <thead>
+        <tr>
+          <th><a href="{{ sort_id }}"{% if sort == 'os.order_subscription_id' %} class="{{ order|lower }}"{% endif %}>{{ column_id }}</a></th>
+          <th><a href="{{ sort_license_key }}"{% if sort == 'os.license_key' %} class="{{ order|lower }}"{% endif %}>{{ column_license_key }}</a></th>
+          <th>{{ column_product }}</th>
+          <th>{{ column_plan }}</th>
+          <th>{{ column_customer }}</th>
+          <th><a href="{{ sort_order_id }}"{% if sort == 'os.order_id' %} class="{{ order|lower }}"{% endif %}>{{ column_order_id }}</a></th>
+          <th class="text-center">{{ column_activations }}</th>
+          <th class="text-center">{{ column_status_breakdown }}</th>
+          <th class="text-end">{{ column_action }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if licenses %}
+          {% for lic in licenses %}
+            <tr>
+              <td>{{ lic.order_subscription_id }}</td>
+              <td><code>{{ lic.license_key }}</code></td>
+              <td>{{ lic.product_name }}</td>
+              <td>{{ lic.plan_name }}</td>
+              <td>{{ lic.customer_name }}<br/><small class="text-muted">{{ lic.email }}</small></td>
+              <td>#{{ lic.order_id }}</td>
+              <td class="text-center">
+                <span class="badge bg-secondary">{{ lic.activation_count }}</span>
+              </td>
+              <td class="text-center">
+                {% if lic.active_count > 0 %}<span class="badge bg-success" title="{{ text_status_active }}">{{ lic.active_count }} active</span> {% endif %}
+                {% if lic.expired_count > 0 %}<span class="badge bg-warning text-dark" title="{{ text_status_expired }}">{{ lic.expired_count }} expired</span> {% endif %}
+                {% if lic.revoked_count > 0 %}<span class="badge bg-danger" title="{{ text_status_revoked }}">{{ lic.revoked_count }} revoked</span> {% endif %}
+                {% if lic.suspended_count > 0 %}<span class="badge bg-dark" title="{{ text_status_suspended }}">{{ lic.suspended_count }} suspended</span> {% endif %}
+                {% if lic.activation_count == 0 %}<span class="text-muted">—</span>{% endif %}
+              </td>
+              <td class="text-end text-nowrap">
+                {% if lic.activation_count > 0 %}
+                  <div class="btn-group btn-group-sm">
+                    <button type="button" class="btn btn-danger btn-quick-action" data-license-key="{{ lic.license_key }}" data-status="revoked" data-label="Revoked" data-bs-toggle="tooltip" title="{{ button_revoke_all }}"><i class="fa-solid fa-ban"></i></button>
+                    <button type="button" class="btn btn-warning btn-quick-action" data-license-key="{{ lic.license_key }}" data-status="expired" data-label="Expired" data-bs-toggle="tooltip" title="{{ button_expire_all }}"><i class="fa-solid fa-clock"></i></button>
+                    <button type="button" class="btn btn-dark btn-quick-action" data-license-key="{{ lic.license_key }}" data-status="suspended" data-label="Suspended" data-bs-toggle="tooltip" title="{{ button_suspend_all }}"><i class="fa-solid fa-pause"></i></button>
+                    <button type="button" class="btn btn-info btn-change-status" data-license-key="{{ lic.license_key }}" data-activation-count="{{ lic.activation_count }}" data-bs-toggle="tooltip" title="{{ button_change_status }}"><i class="fa-solid fa-exchange-alt"></i></button>
+                  </div>
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td class="text-center" colspan="9">{{ text_no_results }}</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+  <div class="row">
+    <div class="col-sm-6 text-start">{{ pagination }}</div>
+    <div class="col-sm-6 text-end">{{ results }}</div>
+  </div>
+</form>

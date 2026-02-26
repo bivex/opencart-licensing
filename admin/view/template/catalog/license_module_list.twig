@@ -1,0 +1,107 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="button" data-bs-toggle="tooltip" title="{{ button_filter }}" onclick="$('#filter-module').toggleClass('d-none');" class="btn btn-light"><i class="fa-solid fa-filter"></i></button>
+        <a href="{{ add }}" data-bs-toggle="tooltip" title="{{ button_add }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i></a>
+        <button type="button" data-bs-toggle="tooltip" title="{{ button_delete }}" class="btn btn-danger" onclick="confirm('{{ text_confirm }}') ? document.querySelector('#form-license-module').submit() : false;"><i class="fa-regular fa-trash-can"></i></button>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-list"></i> {{ text_list }}</div>
+      <div id="module" class="card-body">
+        <form id="form-license-module" method="post" data-oc-toggle="ajax" data-oc-load="{{ action }}" data-oc-target="#module">
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+              <thead>
+                <tr>
+                  <td class="text-center" style="width: 1px;">
+                    <input type="checkbox" onclick="$('input[name*=\'selected\']').prop('checked', $(this).prop('checked'));" class="form-check-input"/>
+                  </td>
+                  <td class="text-start">
+                    {% if sort == 'module_code' %}
+                      <a href="{{ sort_module_code }}" class="{% if order == 'ASC' %}asc{% else %}desc{% endif %}">{{ column_module_code }}</a>
+                    {% else %}
+                      <a href="{{ sort_module_code }}">{{ column_module_code }}</a>
+                    {% endif %}
+                  </td>
+                  <td class="text-start">
+                    {% if sort == 'module_name' %}
+                      <a href="{{ sort_module_name }}" class="{% if order == 'ASC' %}asc{% else %}desc{% endif %}">{{ column_module_name }}</a>
+                    {% else %}
+                      <a href="{{ sort_module_name }}">{{ column_module_name }}</a>
+                    {% endif %}
+                  </td>
+                  <td class="text-center">{{ column_icon }}</td>
+                  <td class="text-end">
+                    {% if sort == 'sort_order' %}
+                      <a href="{{ sort_sort_order }}" class="{% if order == 'ASC' %}asc{% else %}desc{% endif %}">{{ column_sort_order }}</a>
+                    {% else %}
+                      <a href="{{ sort_sort_order }}">{{ column_sort_order }}</a>
+                    {% endif %}
+                  </td>
+                  <td class="text-center">{{ column_status }}</td>
+                  <td class="text-end">{{ column_action }}</td>
+                </tr>
+              </thead>
+              <tbody>
+                {% if license_modules %}
+                  {% for module in license_modules %}
+                    <tr>
+                      <td class="text-center">
+                        <input type="checkbox" name="selected[]" value="{{ module.license_module_id }}" class="form-check-input"/>
+                      </td>
+                      <td class="text-start">
+                        <code>{{ module.module_code }}</code>
+                      </td>
+                      <td class="text-start">
+                        {{ module.module_name }}
+                        {% if module.description %}
+                          <br/><small class="text-muted">{{ module.description }}</small>
+                        {% endif %}
+                      </td>
+                      <td class="text-center">
+                        {% if module.icon %}
+                          <i class="fas {{ module.icon }} fa-lg"></i>
+                        {% endif %}
+                      </td>
+                      <td class="text-end">{{ module.sort_order }}</td>
+                      <td class="text-center">
+                        {% if module.status %}
+                          <span class="badge bg-success">{{ text_enabled }}</span>
+                        {% else %}
+                          <span class="badge bg-danger">{{ text_disabled }}</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-end">
+                        <a href="{{ module.edit }}" data-bs-toggle="tooltip" title="{{ button_edit }}" class="btn btn-primary"><i class="fa-solid fa-pencil"></i></a>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td class="text-center" colspan="7">{{ text_no_results }}</td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+          <div class="row">
+            <div class="col-sm-6 text-start">{{ pagination }}</div>
+            <div class="col-sm-6 text-end">{{ results }}</div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

@@ -1,0 +1,3 @@
+[submodule "third_party/smbios-parser"]
+	path = third_party/smbios-parser
+	url = https://github.com/bivex/smbios-parser
